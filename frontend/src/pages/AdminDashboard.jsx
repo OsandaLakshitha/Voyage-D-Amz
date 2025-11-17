@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import api from '../utils/api'
 import { format } from 'date-fns'
+import toast from 'react-hot-toast'
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({})
@@ -10,6 +11,7 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
   const [activeTab, setActiveTab] = useState('overview')
+  const [deletingId, setDeletingId] = useState(null)
 
   useEffect(() => {
     fetchData()
@@ -30,8 +32,47 @@ const AdminDashboard = () => {
       setPromoCodes(promosRes.data.promoCodes)
     } catch (error) {
       console.error(error)
+      toast.error('Failed to load dashboard data')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleDeleteHotel = async (hotelId, hotelName) => {
+    if (!window.confirm(`Are you sure you want to delete "${hotelName}"? This action cannot be undone.`)) {
+      return
+    }
+
+    setDeletingId(hotelId)
+    try {
+      await api.delete(`/admin/hotels/${hotelId}`)
+      toast.success('Hotel deleted successfully')
+      setHotels(hotels.filter(h => h._id !== hotelId))
+      // Refresh stats
+      fetchData()
+    } catch (error) {
+      console.error(error)
+      toast.error(error.response?.data?.message || 'Failed to delete hotel')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  const handleDeletePromo = async (promoId, promoCode) => {
+    if (!window.confirm(`Are you sure you want to delete promo code "${promoCode}"?`)) {
+      return
+    }
+
+    setDeletingId(promoId)
+    try {
+      await api.delete(`/admin/promo-codes/${promoId}`)
+      toast.success('Promo code deleted successfully')
+      setPromoCodes(promoCodes.filter(p => p._id !== promoId))
+    } catch (error) {
+      console.error(error)
+      toast.error(error.response?.data?.message || 'Failed to delete promo code')
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -229,6 +270,7 @@ const AdminDashboard = () => {
                     <th className="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Price/Night</th>
                     <th className="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Amenities</th>
                     <th className="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Created</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -262,6 +304,30 @@ const AdminDashboard = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {format(new Date(hotel.createdAt), 'MMM dd, yyyy')}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <button
+                          onClick={() => handleDeleteHotel(hotel._id, hotel.name)}
+                          disabled={deletingId === hotel._id}
+                          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                        >
+                          {deletingId === hotel._id ? (
+                            <>
+                              <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                              </svg>
+                              Deleting...
+                            </>
+                          ) : (
+                            <>
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                              Delete
+                            </>
+                          )}
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -347,8 +413,26 @@ const AdminDashboard = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {promoCodes.map((promo) => (
-                    <div key={promo._id} className="bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl p-6 hover:shadow-lg hover:border-indigo-300 transition-all">
-                      <div className="flex items-start justify-between mb-4">
+                    <div key={promo._id} className="bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl p-6 hover:shadow-lg hover:border-indigo-300 transition-all relative">
+                      <button
+                        onClick={() => handleDeletePromo(promo._id, promo.code)}
+                        disabled={deletingId === promo._id}
+                        className="absolute top-4 right-4 bg-red-100 hover:bg-red-600 hover:text-white text-red-600 p-2 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Delete promo code"
+                      >
+                        {deletingId === promo._id ? (
+                          <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                        ) : (
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        )}
+                      </button>
+                      
+                      <div className="flex items-start justify-between mb-4 pr-8">
                         <div>
                           <p className="font-bold text-2xl text-gray-900 mb-1">{promo.code}</p>
                           <p className="text-sm text-gray-600 font-medium">{promo.hotel?.name}</p>

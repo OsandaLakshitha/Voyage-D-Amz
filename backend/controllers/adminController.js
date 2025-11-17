@@ -100,3 +100,71 @@ exports.getAdminStats = async (req, res) => {
     })
   }
 }
+
+// Delete hotel (admin)
+exports.deleteHotel = async (req, res) => {
+  try {
+    const hotel = await Hotel.findById(req.params.id)
+    
+    if (!hotel) {
+      return res.status(404).json({
+        success: false,
+        message: 'Hotel not found'
+      })
+    }
+
+    // Optional: Check if hotel has active bookings
+    const activeBookings = await Booking.find({
+      hotel: req.params.id,
+      status: 'confirmed',
+      checkOut: { $gte: new Date() }
+    })
+
+    if (activeBookings.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot delete hotel with ${activeBookings.length} active booking(s)`
+      })
+    }
+
+    await Hotel.findByIdAndDelete(req.params.id)
+
+    res.status(200).json({
+      success: true,
+      message: 'Hotel deleted successfully'
+    })
+  } catch (error) {
+    console.error('Delete hotel error:', error)
+    res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
+}
+
+// Delete promo code (admin)
+exports.deletePromo = async (req, res) => {
+  try {
+    const promo = await PromoCode.findById(req.params.id)
+    
+    if (!promo) {
+      return res.status(404).json({
+        success: false,
+        message: 'Promo code not found'
+      })
+    }
+
+    await PromoCode.findByIdAndDelete(req.params.id)
+
+    res.status(200).json({
+      success: true,
+      message: 'Promo code deleted successfully'
+    })
+  } catch (error) {
+    console.error('Delete promo error:', error)
+    res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
+}

@@ -1,5 +1,4 @@
 const mongoose = require('mongoose')
-const bcrypt = require('bcryptjs')
 require('dotenv').config()
 
 const User = require('../models/User')
@@ -9,21 +8,15 @@ const createAdmin = async () => {
     await mongoose.connect(process.env.MONGO_URI)
     console.log('Connected to MongoDB')
 
-    // Check if admin exists
-    const existingAdmin = await User.findOne({ email: 'admin@voyagedamz.com' })
-    
-    if (existingAdmin) {
-      console.log('Admin user already exists!')
-      process.exit(0)
-    }
+    // Delete existing admin if exists
+    await User.deleteOne({ email: 'admin@voyagedamz.com' })
+    console.log('Cleared any existing admin user')
 
-    // Create admin user
-    const hashedPassword = await bcrypt.hash('Admin@123', 12)
-    
+    // Create admin user - let the pre-save hook hash the password
     const admin = await User.create({
-      name: 'admin',
+      name: 'Super Admin',
       email: 'admin@voyagedamz.com',
-      password: hashedPassword,
+      password: 'Admin@123', // Plain text - model will hash it automatically
       role: 'admin',
       mobileNumber: '+94712771424'
     })
@@ -31,7 +24,7 @@ const createAdmin = async () => {
     console.log('✅ Admin user created successfully!')
     console.log('Email: admin@voyagedamz.com')
     console.log('Password: Admin@123')
-    console.log('Please change the password after first login!')
+    console.log('Role:', admin.role)
     
     process.exit(0)
   } catch (error) {

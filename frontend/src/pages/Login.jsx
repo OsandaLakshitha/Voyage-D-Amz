@@ -21,7 +21,7 @@ const Login = () => {
       
       // Redirect based on user role
       if (data.user.role === 'admin') {
-        navigate('/admin/dashboard')
+        navigate('/')
       } else if (data.user.role === 'owner') {
         navigate('/owner/dashboard')
       } else {
