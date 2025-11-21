@@ -4,6 +4,11 @@ import Footer from './components/Footer'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
+import Profile from './pages/Profile'
+import AuthCallback from './pages/AuthCallback'
+import RoleSelection from './pages/RoleSelection'  // ← Add this
 import AdminDashboard from './pages/AdminDashboard'
 import OwnerDashboard from './pages/OwnerDashboard'
 import AddHotel from './pages/AddHotel'
@@ -21,12 +26,22 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/role-selection" element={<RoleSelection />} />  {/* ← Add this */}
           <Route path="/hotel/:id" element={<HotelDetails />} />
           
           {/* Protected Routes */}
           <Route path="/my-bookings" element={
             <ProtectedRoute>
               <MyBookings />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Profile />
             </ProtectedRoute>
           } />
           

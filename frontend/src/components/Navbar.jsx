@@ -55,9 +55,14 @@ const Navbar = () => {
                 )}
                 
                 {!isOwner && (
-                  <Link to="/my-bookings" className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
-                    My Bookings
-                  </Link>
+                  <>
+                    <Link to="/my-bookings" className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                      My Bookings
+                    </Link>
+                    <Link to="/profile" className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                      Profile
+                    </Link>
+                  </>
                 )}
                 
                 <div className="flex items-center gap-3 ml-6 pl-6 border-l border-gray-200">
@@ -134,9 +139,14 @@ const Navbar = () => {
                 )}
                 
                 {!isOwner && (
-                  <Link to="/my-bookings" className="block px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-all">
-                    My Bookings
-                  </Link>
+                  <>
+                    <Link to="/my-bookings" className="block px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-all">
+                      My Bookings
+                    </Link>
+                    <Link to="/profile" className="block px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-all">
+                      Profile
+                    </Link>
+                  </>
                 )}
                 
                 <div className="px-4 py-3 border-t border-gray-100 mt-2">

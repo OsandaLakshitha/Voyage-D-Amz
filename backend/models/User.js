@@ -17,7 +17,10 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Please provide a password'],
+      required: function() {
+        // Password not required for OAuth users
+        return !this.googleId
+      },
       minlength: 6,
       select: false,
     },
@@ -29,10 +32,8 @@ const userSchema = new mongoose.Schema(
     mobileNumber: {
       type: String,
       trim: true,
-      // Only required if role is owner or admin
       validate: {
         validator: function(v) {
-          // If role is owner or admin, mobileNumber must be present
           if (this.role === 'owner' || this.role === 'admin') {
             return v && v.length > 0
           }
@@ -41,6 +42,19 @@ const userSchema = new mongoose.Schema(
         message: 'Mobile number is required for hotel owners and admins'
       }
     },
+    // OAuth Fields
+    googleId: {
+      type: String,
+      sparse: true,
+    },
+    provider: {
+      type: String,
+      enum: ['local', 'google'],
+      default: 'local',
+    },
+    // Password Reset Fields
+    resetPasswordToken: String,
+    resetPasswordExpire: Date,
   },
   { timestamps: true }
 )
@@ -48,7 +62,11 @@ const userSchema = new mongoose.Schema(
 // Hash password before saving
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next()
-  this.password = await bcrypt.hash(this.password, 12)
+  
+  if (this.password) {
+    this.password = await bcrypt.hash(this.password, 12)
+  }
+  
   next()
 })
 

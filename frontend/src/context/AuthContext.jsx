@@ -57,6 +57,7 @@ export const AuthProvider = ({ children }) => {
     register,
     logout,
     loading,
+    checkAuth, // Export this for profile updates
     isAuthenticated: !!user,
     isAdmin: user?.role === 'admin',
     isOwner: user?.role === 'owner' || user?.role === 'admin',

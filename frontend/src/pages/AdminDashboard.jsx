@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import api from '../utils/api'
 import { format } from 'date-fns'
+import ProfileTab from '../components/ProfileTab'
 import toast from 'react-hot-toast'
 
 const AdminDashboard = () => {
@@ -14,8 +15,10 @@ const AdminDashboard = () => {
   const [deletingId, setDeletingId] = useState(null)
 
   useEffect(() => {
-    fetchData()
-  }, [filter])
+    if (activeTab !== 'profile') {
+      fetchData()
+    }
+  }, [filter, activeTab])
 
   const fetchData = async () => {
     try {
@@ -48,7 +51,6 @@ const AdminDashboard = () => {
       await api.delete(`/admin/hotels/${hotelId}`)
       toast.success('Hotel deleted successfully')
       setHotels(hotels.filter(h => h._id !== hotelId))
-      // Refresh stats
       fetchData()
     } catch (error) {
       console.error(error)
@@ -183,7 +185,7 @@ const AdminDashboard = () => {
         <div className="mb-8">
           <div className="border-b border-gray-200">
             <nav className="-mb-px flex space-x-8">
-              {['overview', 'hotels', 'bookings', 'promos'].map((tab) => (
+              {['overview', 'hotels', 'bookings', 'promos', 'profile'].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
@@ -191,9 +193,19 @@ const AdminDashboard = () => {
                     activeTab === tab
                       ? 'border-indigo-500 text-indigo-600'
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  } whitespace-nowrap py-4 px-1 border-b-2 font-semibold text-base capitalize transition-all`}
+                  } whitespace-nowrap py-4 px-1 border-b-2 font-semibold text-base capitalize transition-all flex items-center gap-2`}
                 >
-                  {tab}
+                  {tab === 'overview' && (
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                  )}
+                  {tab === 'profile' && (
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                  )}
+                  {tab === 'profile' ? 'Profile Settings' : tab}
                 </button>
               ))}
             </nav>
@@ -471,6 +483,8 @@ const AdminDashboard = () => {
             </div>
           </div>
         )}
+
+        {activeTab === 'profile' && <ProfileTab />}
       </div>
     </div>
   )
